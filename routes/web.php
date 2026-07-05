@@ -1,13 +1,20 @@
 <?php
 
+use App\Http\Middleware\AdminMiddleware;
+use App\Livewire\Admin\Articles\Form;
+use App\Livewire\Admin\Articles\Index;
 use App\Models\Article;
 use App\Models\ArticleComment;
 use App\Models\Category;
 use App\Models\Tag;
 use Illuminate\Support\Facades\Route;
-use App\Http\Middleware\AdminMiddleware;
 
 Route::view('/', 'welcome')->name('home');
+
+Route::post('/toggle-dark-mode', function () {
+    session(['dark_mode' => request('dark')]);
+    return response()->json(['status' => 'ok']);
+})->middleware('auth');
 
 Route::middleware(['auth', 'verified'])->group(function () {
 
@@ -31,6 +38,12 @@ Route::middleware(['auth', AdminMiddleware::class])->prefix('admin')->name('admi
     Route::get('/tags', \App\Livewire\Admin\Tag\Index::class)->name('tags.index');
     Route::get('/tags/create', \App\Livewire\Admin\Tag\Create::class)->name('tags.create');
     Route::get('/tags/{tag}/edit', \App\Livewire\Admin\Tag\Edit::class)->name('tags.edit');
+});
+
+Route::middleware(['auth', 'role:admin,editor'])->prefix('admin')->group(function () {
+    Route::get('/articles', Index::class)->name('admin.articles.index');
+    Route::get('/articles/create', Form::class)->name('admin.articles.create');
+    Route::get('/articles/{article}/edit', Form::class)->name('admin.articles.edit');
 });
 
 require __DIR__ . '/settings.php';

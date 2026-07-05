@@ -27,6 +27,10 @@
                     :current="request()->routeIs('admin.tags.*')" wire:navigate>
                     {{ __('Tag') }}
                 </flux:sidebar.item>
+                <flux:sidebar.item icon="newspaper" :href="route('admin.articles.index')"
+                    :current="request()->routeIs('admin.articles.*')" wire:navigate>
+                    {{ __('Artikel') }}
+                </flux:sidebar.item>
             </flux:sidebar.group>
         </flux:sidebar.nav>
 

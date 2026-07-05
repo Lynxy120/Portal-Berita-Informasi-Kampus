@@ -68,4 +68,14 @@ class User extends Authenticatable implements PasskeyUser
     {
         return $this->role === 'editor';
     }
+
+    public function isReader(): bool
+    {
+        return $this->role === 'reader';
+    }
+
+    public function canManageArticles(): bool
+    {
+        return in_array($this->role, ['admin', 'editor']);
+    }
 }

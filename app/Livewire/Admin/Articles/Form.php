@@ -4,7 +4,9 @@ namespace App\Livewire\Admin\Articles;
 
 use App\Models\Article;
 use App\Models\Category;
+use App\Models\MusicTrack;
 use App\Models\Tag;
+use App\Services\SpotifyService;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -30,6 +32,10 @@ class Form extends Component
     public $tagsInput = ''; // comma separated string
 
     public $isEdit = false;
+
+    public string $trackSearch = '';
+    public array $trackSearchResults = [];
+    public ?array $selectedTrack = null;
 
     protected $rules = [
         'title' => 'required|string|max:255',
@@ -61,10 +67,45 @@ class Form extends Component
 
             // Load tags
             $this->tagsInput = $article->tags->pluck('name')->implode(', ');
+
+            if ($article->music_track_id) {
+                $article->load('musicTrack');
+                if ($article->musicTrack) {
+                    $this->selectedTrack = [
+                        'spotify_track_id' => $article->musicTrack->spotify_track_id,
+                        'title' => $article->musicTrack->title,
+                        'artist' => $article->musicTrack->artist,
+                        'preview_url' => $article->musicTrack->preview_url,
+                        'album_art' => null, // Data default di DB tidak menyimpan cover art
+                    ];
+                }
+            }
         } else {
             $this->article = new Article();
             $this->isEdit = false;
         }
+    }
+
+    public function updatedTrackSearch(string $value, SpotifyService $spotifyService): void
+    {
+        if (Str::length($value) < 3) {
+            $this->trackSearchResults = [];
+            return;
+        }
+
+        $this->trackSearchResults = $spotifyService->searchTracks($value);
+    }
+
+    public function selectTrack(array $track): void
+    {
+        $this->selectedTrack = $track;
+        $this->trackSearchResults = [];
+        $this->trackSearch = '';
+    }
+
+    public function removeTrack(): void
+    {
+        $this->selectedTrack = null;
     }
 
     public function updatedTitle()
@@ -96,6 +137,20 @@ class Form extends Component
                 Storage::disk('public')->delete($this->currentThumbnail);
             }
             $thumbnailPath = $this->thumbnail->store('thumbnails', 'public');
+        }
+
+        if ($this->selectedTrack) {
+            $track = MusicTrack::firstOrCreate(
+                ['spotify_track_id' => $this->selectedTrack['spotify_track_id']],
+                [
+                    'title' => $this->selectedTrack['title'],
+                    'artist' => $this->selectedTrack['artist'],
+                    'preview_url' => $this->selectedTrack['preview_url'],
+                ]
+            );
+            $this->music_track_id = $track->id;
+        } else {
+            $this->music_track_id = null;
         }
 
         // Prepare data

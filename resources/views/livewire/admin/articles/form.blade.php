@@ -117,19 +117,70 @@
                 </div>
 
                 <!-- Music Track (placeholder) -->
-                <div>
-                    <label for="music_track_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Music
-                        Track (Spotify)</label>
-                    <select id="music_track_id" wire:model="music_track_id"
-                        class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
-                        <option value="">None</option>
-                        @foreach ($musicTracks as $track)
-                            <option value="{{ $track->id }}">{{ $track->title }} - {{ $track->artist }}</option>
-                        @endforeach
-                    </select>
-                    @error('music_track_id')
-                        <span class="text-sm text-red-600 dark:text-red-400">{{ $message }}</span>
-                    @enderror
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-slate-700 dark:text-zinc-300">
+                        Music Track (Spotify API Integration)
+                    </label>
+
+                    @if (!$selectedTrack)
+                        <div class="relative">
+                            <input type="text" wire:model.live.debounce.500ms="trackSearch"
+                                placeholder="Ketik min. 3 karakter untuk cari musik tiruan..."
+                                class="w-full px-3 py-2 bg-white dark:bg-zinc-800 text-slate-900 dark:text-zinc-100 border border-slate-300 dark:border-zinc-700 rounded-lg outline-none focus:border-indigo-500 shadow-sm text-sm">
+
+                            <div wire:loading wire:target="trackSearch" class="absolute right-3 top-2.5">
+                                <svg class="animate-spin h-5 w-5 text-indigo-500" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10"
+                                        stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor"
+                                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                                    </path>
+                                </svg>
+                            </div>
+                        </div>
+
+                        @if (!empty($trackSearchResults))
+                            <div
+                                class="mt-1 border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 rounded-lg shadow-xl divide-y divide-slate-100 dark:divide-zinc-700 max-h-60 overflow-y-auto z-50 relative">
+                                @foreach ($trackSearchResults as $track)
+                                    <div
+                                        class="p-3 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-zinc-700/50">
+                                        <div class="pr-3 text-left">
+                                            <h4 class="text-sm font-medium text-slate-900 dark:text-zinc-100">
+                                                {{ $track['title'] }}</h4>
+                                            <p class="text-xs text-slate-500 dark:text-zinc-400">{{ $track['artist'] }}
+                                            </p>
+                                        </div>
+                                        <div class="flex items-center gap-2 shrink-0">
+                                            <audio src="{{ $track['preview_url'] }}" controls
+                                                class="w-36 h-8 opacity-90"></audio>
+                                            <button type="button" wire:click="selectTrack({{ json_encode($track) }})"
+                                                class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-md transition-colors">
+                                                Pilih
+                                            </button>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+                    @else
+                        <div
+                            class="p-3 bg-slate-50 dark:bg-zinc-800/60 border border-emerald-500/30 rounded-lg flex items-center justify-between shadow-sm">
+                            <div class="text-left">
+                                <h4 class="text-sm font-bold text-slate-900 dark:text-zinc-100">🎵
+                                    {{ $selectedTrack['title'] }}</h4>
+                                <p class="text-xs text-slate-500 dark:text-zinc-400">by {{ $selectedTrack['artist'] }}
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-3 shrink-0">
+                                <audio src="{{ $selectedTrack['preview_url'] }}" controls class="w-40 h-8"></audio>
+                                <button type="button" wire:click="removeTrack"
+                                    class="text-sm text-rose-500 dark:text-rose-400 hover:underline font-medium">
+                                    Hapus
+                                </button>
+                            </div>
+                        </div>
+                    @endif
                 </div>
 
                 <!-- Status -->

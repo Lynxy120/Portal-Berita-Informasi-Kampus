@@ -5,90 +5,100 @@ use App\Livewire\Admin\Articles\Form;
 use App\Livewire\Admin\Articles\Index;
 use App\Livewire\Admin\Dashboard;
 use App\Livewire\Admin\Comments\Index as CommentIndex;
+use App\Http\Controllers\Api\ArticleApiController;
+use App\Http\Controllers\Api\AuthApiController;
+use App\Http\Controllers\Api\CommentApiController;
 use App\Models\Article;
 use App\Models\ArticleComment;
 use App\Models\Category;
 use App\Models\Tag;
 use Illuminate\Support\Facades\Route;
 
-// Halaman Utama Publik Website
 Route::view('/', 'welcome')->name('home');
 
-// Handler Sinkronisasi Fitur Tema (Light / Dark Mode)
 Route::post('/toggle-dark-mode', function () {
     session(['dark_mode' => request('dark')]);
     return response()->json(['status' => 'ok']);
 })->middleware('auth');
 
-/**
- * ==========================================
- * GENERAL AUTHENTICATED ROUTES
- * ==========================================
- */
 Route::middleware(['auth', 'verified'])->group(function () {
-
-    /**
-     * SMART REDIRECT HUB:
-     * Mengalihkan user secara otomatis ke panel yang sesuai dengan role mereka
-     * saat pertama kali login atau mengakses /dashboard bawaan.
-     */
     Route::get('/dashboard', function () {
         $user = auth()->user();
 
-        // Jika Admin, arahkan ke Dashboard Analitik Kompleks Phase 5
         if ($user->role === 'admin') {
             return redirect()->route('admin.dashboard');
         }
 
-        // Jika Editor, arahkan ke halaman manajemen artikel mereka
         if ($user->role === 'editor') {
             return redirect()->route('admin.articles.index');
         }
 
-        // Fallback jika ada pengguna umum/mahasiswa yang tidak sengaja mengakses panel web
         return view('dashboard', [
-            'articleCount' => Article::query()->count(),
+            'articleCount'  => Article::query()->count(),
             'categoryCount' => Category::query()->count(),
-            'tagCount' => Tag::query()->count(),
-            'commentCount' => ArticleComment::query()->count(),
+            'tagCount'      => Tag::query()->count(),
+            'commentCount'  => ArticleComment::query()->count(),
         ]);
     })->name('dashboard');
 });
 
-/**
- * ==========================================
- * FULL ADMIN COMPLEX PANEL (PHASE 5 INTEGRATED)
- * ==========================================
- */
-Route::middleware(['auth', AdminMiddleware::class])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', AdminMiddleware::class])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
 
-    // 1. Core Analytics Dashboard Component (Phase 5)
-    Route::get('/dashboard', Dashboard::class)->name('dashboard');
+        Route::get('/dashboard', Dashboard::class)->name('dashboard');
+        Route::get('/comments', CommentIndex::class)->name('comments');
 
-    // 2. Real-time Comment Moderation Center (Phase 5)
-    Route::get('/comments', CommentIndex::class)->name('comments');
+        Route::prefix('categories')->name('categories.')->group(function () {
+            Route::get('/', \App\Livewire\Admin\Category\Index::class)->name('index');
+            Route::get('/create', \App\Livewire\Admin\Category\Create::class)->name('create');
+            Route::get('/{category}/edit', \App\Livewire\Admin\Category\Edit::class)->name('edit');
+        });
 
-    // 3. Category Management
-    Route::get('/categories', \App\Livewire\Admin\Category\Index::class)->name('categories.index');
-    Route::get('/categories/create', \App\Livewire\Admin\Category\Create::class)->name('categories.create');
-    Route::get('/categories/{category}/edit', \App\Livewire\Admin\Category\Edit::class)->name('categories.edit');
+        Route::prefix('tags')->name('tags.')->group(function () {
+            Route::get('/', \App\Livewire\Admin\Tag\Index::class)->name('index');
+            Route::get('/create', \App\Livewire\Admin\Tag\Create::class)->name('create');
+            Route::get('/{tag}/edit', \App\Livewire\Admin\Tag\Edit::class)->name('edit');
+        });
+    });
 
-    // 4. Tag Management
-    Route::get('/tags', \App\Livewire\Admin\Tag\Index::class)->name('tags.index');
-    Route::get('/tags/create', \App\Livewire\Admin\Tag\Create::class)->name('tags.create');
-    Route::get('/tags/{tag}/edit', \App\Livewire\Admin\Tag\Edit::class)->name('tags.edit');
+Route::middleware(['auth', 'role:admin,editor'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        Route::prefix('articles')->name('articles.')->group(function () {
+            Route::get('/', Index::class)->name('index');
+            Route::get('/create', Form::class)->name('create');
+            Route::get('/{article}/edit', Form::class)->name('edit');
+        });
+    });
+
+Route::prefix('api')->name('api.')->group(function () {
+
+    Route::post('/login', [AuthApiController::class, 'login'])->name('login');
+
+    Route::prefix('articles')->name('articles.')->group(function () {
+        Route::get('/', [ArticleApiController::class, 'index'])->name('index');
+        Route::get('/featured', [ArticleApiController::class, 'featured'])->name('featured');
+        Route::get('/{slug}', [ArticleApiController::class, 'show'])->name('show');
+        Route::get('/{articleId}/comments', [CommentApiController::class, 'index'])->name('comments.index');
+    });
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('/me', [AuthApiController::class, 'me'])->name('me');
+        Route::post('/logout', [AuthApiController::class, 'logout'])->name('logout');
+
+        Route::post('/articles/{articleId}/comments', [CommentApiController::class, 'store'])->name('comments.store');
+    });
 });
 
-/**
- * ==========================================
- * SHARED PANEL FOR EDITORS & ADMINS
- * ==========================================
- */
-Route::middleware(['auth', 'role:admin,editor'])->prefix('admin')->group(function () {
-    Route::get('/articles', Index::class)->name('admin.articles.index');
-    Route::get('/articles/create', Form::class)->name('admin.articles.create');
-    Route::get('/articles/{article}/edit', Form::class)->name('admin.articles.edit');
-});
 
-// Load Pengaturan Profil Bautan Starter Kit
+/*
+|--------------------------------------------------------------------------
+| 6. STARTER KIT CORE SETTINGS
+|--------------------------------------------------------------------------
+*/
+// Memuat routing bawaan untuk manajemen profil dan keamanan akun pengguna
 require __DIR__ . '/settings.php';

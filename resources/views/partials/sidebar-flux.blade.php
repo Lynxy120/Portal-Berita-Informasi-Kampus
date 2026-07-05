@@ -23,6 +23,10 @@
                 :current="request()->routeIs('admin.articles.*')" wire:navigate>
                 {{ __('Artikel') }}
             </flux:sidebar.item>
+            <flux:sidebar.item icon="message-circle" :href="route('comments')" :current="request()->routeIs('comments')"
+                wire:navigate>
+                {{ __('Komentar') }}
+            </flux:sidebar.item>
         </flux:sidebar.group>
     </flux:sidebar.nav>
 

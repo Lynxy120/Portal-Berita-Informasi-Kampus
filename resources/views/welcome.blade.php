@@ -85,41 +85,77 @@
                 Unggulan Kampus</h2>
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 @php $mainFeature = $featuredArticles->first(); @endphp
+
                 <div
                     class="lg:col-span-2 relative group overflow-hidden rounded-2xl bg-slate-900 aspect-video lg:aspect-auto lg:h-[420px] shadow-md">
-                    <img src="{{ $mainFeature->thumbnail ? asset('storage/' . $mainFeature->thumbnail) : 'https://placehold.co/800x500/png?text=No+Image' }}"
-                        class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-105 transition duration-500"
-                        alt="">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
-                    <div class="absolute bottom-0 p-6 sm:p-8 space-y-3">
+
+                    <a href="{{ route('articles.show', $mainFeature->slug) }}" class="absolute inset-0 block group">
+                        <img src="{{ $mainFeature->thumbnail ? asset('storage/' . $mainFeature->thumbnail) : 'https://placehold.co/800x500/png?text=No+Image' }}"
+                            class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-105 transition duration-500"
+                            alt="{{ $mainFeature->title }}">
+                    </a>
+
+                    <div
+                        class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent pointer-events-none">
+                    </div>
+
+                    <div class="absolute bottom-0 p-6 sm:p-8 space-y-3 w-full z-10">
                         <span
-                            class="px-3 py-1 bg-indigo-600 text-white text-xs font-bold rounded-md uppercase">{{ $mainFeature->category->name }}</span>
-                        <h3 class="text-xl sm:text-3xl font-extrabold text-white leading-tight">
-                            <a href="#" class="hover:underline">{{ $mainFeature->title }}</a>
+                            class="inline-block px-3 py-1 bg-indigo-600 text-white text-xs font-bold rounded-md uppercase pointer-events-none">
+                            {{ $mainFeature->category->name }}
+                        </span>
+
+                        <h3
+                            class="text-xl sm:text-3xl font-extrabold text-white leading-tight hover:text-indigo-200 transition">
+                            <a href="{{ route('articles.show', $mainFeature->slug) }}" class="hover:underline">
+                                {{ $mainFeature->title }}
+                            </a>
                         </h3>
-                        <p class="text-slate-300 text-sm line-clamp-2 max-w-2xl">{{ $mainFeature->excerpt }}</p>
-                        <div class="text-xs text-slate-400 font-medium">Oleh {{ $mainFeature->user->name }} •
-                            {{ $mainFeature->published_at?->diffForHumans() }}</div>
+
+                        <p class="text-slate-300 text-sm line-clamp-2 max-w-2xl pointer-events-none">
+                            {{ $mainFeature->excerpt ?? Str::limit(strip_tags($mainFeature->content), 160) }}
+                        </p>
+
+                        <div class="text-xs text-slate-400 font-medium pointer-events-none">
+                            Oleh {{ $mainFeature->user->name }} • {{ $mainFeature->published_at?->diffForHumans() }}
+                        </div>
                     </div>
                 </div>
 
                 <div class="flex flex-col gap-4 h-[420px]">
                     @foreach ($featuredArticles->skip(1) as $subFeature)
-                        <div class="flex-1 relative group overflow-hidden rounded-2xl bg-slate-900 shadow-sm">
-                            <img src="{{ $subFeature->thumbnail ? asset('storage/' . $subFeature->thumbnail) : 'https://placehold.co/600x300/png?text=No+Image' }}"
-                                class="absolute inset-0 w-full h-full object-cover opacity-50 group-hover:scale-105 transition duration-500"
-                                alt="">
+                        <div
+                            class="flex-1 relative group overflow-hidden rounded-2xl bg-slate-900 shadow-sm min-h-[180px]">
+
+                            <a href="{{ route('articles.show', $subFeature->slug) }}"
+                                class="absolute inset-0 block group">
+                                <img src="{{ $subFeature->thumbnail ? asset('storage/' . $subFeature->thumbnail) : 'https://placehold.co/600x300/png?text=No+Image' }}"
+                                    class="absolute inset-0 w-full h-full object-cover opacity-50 group-hover:scale-105 transition duration-500"
+                                    alt="{{ $subFeature->title }}">
+                            </a>
+
                             <div
-                                class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/50 to-transparent">
+                                class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/50 to-transparent pointer-events-none">
                             </div>
-                            <div class="absolute bottom-0 p-4 space-y-1">
+
+                            <div class="absolute bottom-0 p-4 space-y-1 w-full z-10">
                                 <span
-                                    class="text-[10px] bg-purple-600 text-white px-2 py-0.5 font-bold rounded-sm uppercase">{{ $subFeature->category->name }}</span>
-                                <h4 class="text-md font-bold text-white line-clamp-2 leading-snug">
-                                    <a href="#" class="hover:underline">{{ $subFeature->title }}</a>
+                                    class="inline-block text-[10px] bg-purple-600 text-white px-2 py-0.5 font-bold rounded-sm uppercase pointer-events-none">
+                                    {{ $subFeature->category->name }}
+                                </span>
+
+                                <h4
+                                    class="text-md font-bold text-white line-clamp-2 leading-snug hover:text-purple-300 transition">
+                                    <a href="{{ route('articles.show', $subFeature->slug) }}" class="hover:underline">
+                                        {{ $subFeature->title }}
+                                    </a>
                                 </h4>
-                                <div class="text-[10px] text-slate-400">Oleh {{ $subFeature->user->name }}</div>
+
+                                <div class="text-[10px] text-slate-400 pointer-events-none">
+                                    Oleh {{ $subFeature->user->name }}
+                                </div>
                             </div>
+
                         </div>
                     @endforeach
                 </div>

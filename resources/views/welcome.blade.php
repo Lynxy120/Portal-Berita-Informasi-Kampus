@@ -62,6 +62,22 @@
             </div>
         </div>
     </nav>
+    <!-- Alert Sistem Debugging (Taruh di bawah </nav>) -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+        @if (session('error'))
+            <div
+                class="p-4 mb-4 text-sm text-red-800 rounded-2xl bg-red-50 dark:bg-zinc-900 dark:text-red-400 border border-red-200 dark:border-red-900/50">
+                💥 <strong>Gagal Login:</strong> {{ session('error') }}
+            </div>
+        @endif
+
+        @if (session('status'))
+            <div
+                class="p-4 mb-4 text-sm text-emerald-800 rounded-2xl bg-emerald-50 dark:bg-zinc-900 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/50">
+                🎉 {{ session('status') }}
+            </div>
+        @endif
+    </div>
 
     @if ($featuredArticles->isNotEmpty() && !request('category') && !request('tag') && !request('search'))
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">

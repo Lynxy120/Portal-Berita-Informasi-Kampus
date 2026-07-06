@@ -43,7 +43,7 @@ class GoogleAuthController extends Controller
 
             return redirect()->route('dashboard');
         } catch (\Exception $e) {
-            return redirect()->route('home')->with('error', 'Gagal melakukan login dengan Google.');
+            return redirect()->route('home')->with('error', 'Detail Eror: ' . $e->getMessage());
         }
     }
 

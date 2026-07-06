@@ -5,6 +5,7 @@ use App\Livewire\Admin\Articles\Form;
 use App\Livewire\Admin\Articles\Index;
 use App\Livewire\Admin\Dashboard;
 use App\Livewire\Admin\Comments\Index as CommentIndex;
+use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Api\ArticleApiController;
 use App\Http\Controllers\Api\AuthApiController;
 use App\Http\Controllers\Api\CommentApiController;
@@ -14,12 +15,56 @@ use App\Models\Category;
 use App\Models\Tag;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('home');
+Route::get('/', function () {
+    $search = request('search');
+    $categoryId = request('category');
+    $tagSlug = request('tag');
+
+    $featuredArticles = Article::with(['category', 'user'])
+        ->where('status', 'published')
+        ->where('is_featured', true)
+        ->latest('published_at')
+        ->take(3)
+        ->get();
+
+    $query = Article::with(['category', 'user', 'tags', 'musicTrack'])
+        ->where('status', 'published');
+
+    if ($search) {
+        $query->where(function ($q) use ($search) {
+            $q->where('title', 'like', "%{$search}%")
+                ->orWhere('content', 'like', "%{$search}%");
+        });
+    }
+
+    if ($categoryId) {
+        $query->where('category_id', $categoryId);
+    }
+
+    if ($tagSlug) {
+        $query->whereHas('tags', function ($q) use ($tagSlug) {
+            $q->where('slug', $tagSlug);
+        });
+    }
+
+    $articles = $query->latest('published_at')->paginate(9)->withQueryString();
+
+    $categories = Category::withCount(['articles' => function ($q) {
+        $q->where('status', 'published');
+    }])->get();
+
+    $tags = Tag::has('articles')->take(12)->get();
+
+    return view('welcome', compact('featuredArticles', 'articles', 'categories', 'tags'));
+})->name('home');
 
 Route::post('/toggle-dark-mode', function () {
     session(['dark_mode' => request('dark')]);
     return response()->json(['status' => 'ok']);
 })->middleware('auth');
+
+Route::get('/auth/google', [GoogleAuthController::class, 'redirectToGoogle'])->name('auth.google.redirect');
+Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', function () {
@@ -33,12 +78,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             return redirect()->route('admin.articles.index');
         }
 
-        return view('dashboard', [
-            'articleCount'  => Article::query()->count(),
-            'categoryCount' => Category::query()->count(),
-            'tagCount'      => Tag::query()->count(),
-            'commentCount'  => ArticleComment::query()->count(),
-        ]);
+        return redirect()->route('home')->with('status', 'Selamat datang kembali, ' . $user->name);
     })->name('dashboard');
 });
 
@@ -79,6 +119,8 @@ Route::prefix('api')->name('api.')->group(function () {
 
     Route::post('/login', [AuthApiController::class, 'login'])->name('login');
 
+    Route::post('/auth/google', [GoogleAuthController::class, 'handleFlutterGoogle'])->name('auth.google.mobile');
+
     Route::prefix('articles')->name('articles.')->group(function () {
         Route::get('/', [ArticleApiController::class, 'index'])->name('index');
         Route::get('/featured', [ArticleApiController::class, 'featured'])->name('featured');
@@ -89,16 +131,8 @@ Route::prefix('api')->name('api.')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/me', [AuthApiController::class, 'me'])->name('me');
         Route::post('/logout', [AuthApiController::class, 'logout'])->name('logout');
-
         Route::post('/articles/{articleId}/comments', [CommentApiController::class, 'store'])->name('comments.store');
     });
 });
 
-
-/*
-|--------------------------------------------------------------------------
-| 6. STARTER KIT CORE SETTINGS
-|--------------------------------------------------------------------------
-*/
-// Memuat routing bawaan untuk manajemen profil dan keamanan akun pengguna
 require __DIR__ . '/settings.php';

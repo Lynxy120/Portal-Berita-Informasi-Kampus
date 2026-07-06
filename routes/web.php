@@ -9,6 +9,7 @@ use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Api\ArticleApiController;
 use App\Http\Controllers\Api\AuthApiController;
 use App\Http\Controllers\Api\CommentApiController;
+use App\Http\Controllers\ArticleController;
 use App\Models\Article;
 use App\Models\ArticleComment;
 use App\Models\Category;
@@ -134,5 +135,13 @@ Route::prefix('api')->name('api.')->group(function () {
         Route::post('/articles/{articleId}/comments', [CommentApiController::class, 'store'])->name('comments.store');
     });
 });
+
+// Rute Detail Artikel (Menggunakan Slug)
+Route::get('/articles/{slug}', [ArticleController::class, 'show'])->name('articles.show');
+
+// Rute Kirim Komentar (Proteksi Auth)
+Route::post('/articles/{id}/comments', [ArticleController::class, 'storeComment'])
+    ->middleware('auth')
+    ->name('articles.comments.store');
 
 require __DIR__ . '/settings.php';

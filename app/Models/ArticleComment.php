@@ -9,6 +9,8 @@ class ArticleComment extends Model
 {
     use HasFactory;
 
+    protected $table = 'article_comments';
+
     protected $fillable = ['article_id', 'user_id', 'content', 'is_approved'];
 
     protected $casts = [

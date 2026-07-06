@@ -179,18 +179,24 @@
                         @foreach ($articles as $article)
                             <article
                                 class="flex flex-col bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition duration-200">
+
                                 <div class="relative aspect-[4/3] bg-slate-100 dark:bg-zinc-800">
-                                    <img src="{{ $article->thumbnail ? asset('storage/' . $article->thumbnail) : 'https://placehold.co/600x450/png?text=No+Image' }}"
-                                        class="w-full h-full object-cover" alt="">
+                                    <a href="{{ route('articles.show', $article->slug) }}"
+                                        class="block w-full h-full overflow-hidden group">
+                                        <img src="{{ $article->thumbnail ? asset('storage/' . $article->thumbnail) : 'https://placehold.co/600x450/png?text=No+Image' }}"
+                                            class="w-full h-full object-cover transition duration-300 group-hover:scale-105"
+                                            alt="{{ $article->title }}">
+                                    </a>
+
                                     <span
-                                        class="absolute top-3 left-3 text-[10px] font-bold bg-white/90 dark:bg-zinc-900/90 text-indigo-600 dark:text-indigo-400 px-2 py-1 rounded-md shadow-xs uppercase">
+                                        class="absolute top-3 left-3 text-[10px] font-bold bg-white/90 dark:bg-zinc-900/90 text-indigo-600 dark:text-indigo-400 px-2 py-1 rounded-md shadow-xs uppercase pointer-events-none">
                                         {{ $article->category->name }}
                                     </span>
 
                                     @if ($article->musicTrack)
                                         <div class="absolute bottom-3 right-3 z-10">
                                             <button onclick="toggleAudio('audio-{{ $article->id }}', this)"
-                                                class="w-8 h-8 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center shadow-md transition transform active:scale-95"
+                                                class="w-8 h-8 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center shadow-md transition transform active:scale-95 cursor-pointer"
                                                 title="Dengarkan Musik Latar: {{ $article->musicTrack->title }}">
                                                 ▶️
                                             </button>
@@ -206,10 +212,14 @@
                                             {{ $article->published_at?->translatedFormat('d M Y') ?? 'Draft' }} • 👁️
                                             {{ $article->views }} Views
                                         </div>
+
                                         <h3
-                                            class="text-base font-bold text-slate-900 dark:text-zinc-50 leading-snug line-clamp-2 hover:text-indigo-600 transition">
-                                            <a href="#">{{ $article->title }}</a>
+                                            class="text-base font-bold text-slate-900 dark:text-zinc-50 leading-snug line-clamp-2 hover:text-indigo-600 dark:hover:text-indigo-400 transition">
+                                            <a href="{{ route('articles.show', $article->slug) }}">
+                                                {{ $article->title }}
+                                            </a>
                                         </h3>
+
                                         <p
                                             class="text-xs text-slate-500 dark:text-zinc-400 line-clamp-3 leading-relaxed">
                                             {{ $article->excerpt ?? Str::limit(strip_tags($article->content), 120) }}
@@ -222,9 +232,9 @@
                                                 class="w-5 h-5 rounded-full bg-slate-300 overflow-hidden text-[10px] flex items-center justify-center font-bold text-slate-600">
                                                 👤
                                             </div>
-                                            <span
-                                                class="text-[11px] font-semibold text-slate-600 dark:text-zinc-300">Oleh
-                                                {{ $article->user->name }}</span>
+                                            <span class="text-[11px] font-semibold text-slate-600 dark:text-zinc-300">
+                                                Oleh {{ $article->user->name }}
+                                            </span>
                                         </div>
 
                                         @if ($article->tags->isNotEmpty())
@@ -239,6 +249,7 @@
                                         @endif
                                     </div>
                                 </div>
+
                             </article>
                         @endforeach
                     </div>

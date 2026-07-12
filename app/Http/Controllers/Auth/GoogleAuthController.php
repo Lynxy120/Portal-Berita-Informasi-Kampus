@@ -43,7 +43,7 @@ class GoogleAuthController extends Controller
 
             return redirect()->route('dashboard');
         } catch (\Exception $e) {
-            return redirect()->route('home')->with('error', 'Detail Eror: ' . $e->getMessage());
+            return redirect()->route('home')->with('error', 'Detail Eror: '.$e->getMessage());
         }
     }
 
@@ -55,13 +55,13 @@ class GoogleAuthController extends Controller
         ]);
 
         $response = Http::get('https://oauth2.googleapis.com/tokeninfo', [
-            'id_token' => $request->id_token
+            'id_token' => $request->id_token,
         ]);
 
         if ($response->failed()) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Token Google tidak valid atau sudah kedaluwarsa.'
+                'message' => 'Token Google tidak valid atau sudah kedaluwarsa.',
             ], 400);
         }
 
@@ -104,8 +104,8 @@ class GoogleAuthController extends Controller
                     'email' => $user->email,
                     'role' => $user->role,
                     'avatar' => $user->avatar,
-                ]
-            ]
+                ],
+            ],
         ], 200);
     }
 }

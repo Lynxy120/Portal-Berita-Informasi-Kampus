@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
 
 class AuthApiController extends Controller
 {
@@ -20,10 +19,10 @@ class AuthApiController extends Controller
 
         $user = User::where('email', $request->email)->first();
 
-        if (!$user || !Hash::check($request->password, $user->password)) {
+        if (! $user || ! Hash::check($request->password, $user->password)) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Kredensial login salah, periksa email dan password Anda.'
+                'message' => 'Kredensial login salah, periksa email dan password Anda.',
             ], 401);
         }
 
@@ -41,8 +40,8 @@ class AuthApiController extends Controller
                     'name' => $user->name,
                     'email' => $user->email,
                     'role' => $user->role,
-                ]
-            ]
+                ],
+            ],
         ], 200);
     }
 
@@ -50,7 +49,7 @@ class AuthApiController extends Controller
     {
         return response()->json([
             'status' => 'success',
-            'data' => $request->user()
+            'data' => $request->user(),
         ]);
     }
 
@@ -60,7 +59,7 @@ class AuthApiController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'message' => 'Berhasil logout, token dicabut.'
+            'message' => 'Berhasil logout, token dicabut.',
         ], 200);
     }
 }

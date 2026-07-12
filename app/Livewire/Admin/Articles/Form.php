@@ -49,19 +49,6 @@ class Form extends Component
 
     public ?array $selectedTrack = null;
 
-    protected $rules = [
-        'title' => 'required|string|max:255',
-        'slug' => 'nullable|string|max:255|unique:articles,slug',
-        'category_id' => 'required|exists:categories,id',
-        'content' => 'required|string',
-        'excerpt' => 'nullable|string|max:500',
-        'thumbnail' => 'nullable|image|max:2048', // 2MB max
-        'status' => 'required|in:draft,published,archived',
-        'is_featured' => 'boolean',
-        'music_track_id' => 'nullable|exists:music_tracks,id',
-        'tagsInput' => 'nullable|string',
-    ];
-
     public function mount($article = null)
     {
         if ($article) {
@@ -131,6 +118,26 @@ class Form extends Component
     public function updatedSlug()
     {
         $this->slug = Str::slug($this->slug);
+    }
+
+    public function rules(): array
+    {
+        $slugRule = $this->isEdit && $this->article->exists
+            ? 'nullable|string|max:255|unique:articles,slug,'.$this->article->id
+            : 'nullable|string|max:255|unique:articles,slug';
+
+        return [
+            'title' => 'required|string|max:255',
+            'slug' => $slugRule,
+            'category_id' => 'required|exists:categories,id',
+            'content' => 'required|string',
+            'excerpt' => 'nullable|string|max:500',
+            'thumbnail' => 'nullable|image|max:2048',
+            'status' => 'required|in:draft,published,archived',
+            'is_featured' => 'boolean',
+            'music_track_id' => 'nullable|exists:music_tracks,id',
+            'tagsInput' => 'nullable|string',
+        ];
     }
 
     public function updatedContent($value)

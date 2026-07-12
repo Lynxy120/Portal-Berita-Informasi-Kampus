@@ -63,12 +63,6 @@ Route::get('/', function () {
     return view('welcome', compact('featuredArticles', 'articles', 'categories', 'tags'));
 })->name('home');
 
-Route::post('/toggle-dark-mode', function () {
-    session(['dark_mode' => request('dark')]);
-
-    return response()->json(['status' => 'ok']);
-})->middleware('auth');
-
 Route::get('/auth/google', [GoogleAuthController::class, 'redirectToGoogle'])->name('auth.google.redirect');
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
 

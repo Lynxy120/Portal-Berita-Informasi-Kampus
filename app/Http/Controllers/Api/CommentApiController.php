@@ -16,19 +16,19 @@ class CommentApiController extends Controller
             ->where('is_approved', 1)
             ->orderBy('created_at', 'asc')
             ->get()
-            ->map(fn($comm) => [
+            ->map(fn ($comm) => [
                 'id' => $comm->id,
                 'content' => $comm->content,
                 'created_at' => $comm->created_at->diffForHumans(),
                 'user' => [
                     'name' => $comm->user->name,
-                    'avatar' => $comm->user->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode($comm->user->name),
-                ]
+                    'avatar' => $comm->user->avatar ?? 'https://ui-avatars.com/api/?name='.urlencode($comm->user->name),
+                ],
             ]);
 
         return response()->json([
             'status' => 'success',
-            'data' => $comments
+            'data' => $comments,
         ], 200);
     }
 
@@ -39,10 +39,10 @@ class CommentApiController extends Controller
         ]);
 
         $article = Article::where('id', $articleId)->where('status', 'published')->first();
-        if (!$article) {
+        if (! $article) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Target artikel tidak valid atau sudah dihapus.'
+                'message' => 'Target artikel tidak valid atau sudah dihapus.',
             ], 404);
         }
 
@@ -59,8 +59,8 @@ class CommentApiController extends Controller
             'data' => [
                 'id' => $comment->id,
                 'content' => $comment->content,
-                'is_approved' => false
-            ]
+                'is_approved' => false,
+            ],
         ], 201);
     }
 }

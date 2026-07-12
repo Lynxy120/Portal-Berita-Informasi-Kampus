@@ -8,6 +8,7 @@ use Livewire\Component;
 class Create extends Component
 {
     public $name;
+
     public $slug;
 
     protected $rules = [
@@ -30,6 +31,7 @@ class Create extends Component
         ]);
 
         session()->flash('message', 'Kategori berhasil ditambahkan.');
+
         return $this->redirectRoute('admin.categories.index');
     }
 

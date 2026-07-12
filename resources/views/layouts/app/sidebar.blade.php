@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
     @include('partials.head')
+    @include('partials.dark-mode-init')
 </head>
 
 <body class="min-h-screen bg-white dark:bg-zinc-800">
@@ -36,19 +37,23 @@
 
         <flux:spacer />
 
-        <flux:sidebar.nav>
-            <flux:sidebar.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit"
-                target="_blank">
-                {{ __('Repository') }}
-            </flux:sidebar.item>
+    <flux:sidebar.nav>
+        <flux:sidebar.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit"
+            target="_blank">
+            {{ __('Repository') }}
+        </flux:sidebar.item>
 
-            <flux:sidebar.item icon="book-open-text" href="https://laravel.com/docs/starter-kits#livewire"
-                target="_blank">
-                {{ __('Documentation') }}
-            </flux:sidebar.item>
-        </flux:sidebar.nav>
+        <flux:sidebar.item icon="book-open-text" href="https://laravel.com/docs/starter-kits#livewire"
+            target="_blank">
+            {{ __('Documentation') }}
+        </flux:sidebar.item>
+    </flux:sidebar.nav>
 
-        <x-desktop-user-menu class="hidden lg:block" :name="auth()->user()->name" />
+    <div class="px-3 py-2 border-t border-zinc-200 dark:border-zinc-700">
+        @include('partials.dark-mode-toggle')
+    </div>
+
+    <x-desktop-user-menu class="hidden lg:block" :name="auth()->user()->name" />
     </flux:sidebar>
 
     <!-- Mobile User Menu -->

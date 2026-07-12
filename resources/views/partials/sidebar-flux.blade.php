@@ -42,6 +42,10 @@
         </flux:sidebar.item>
     </flux:sidebar.nav>
 
+    <div class="px-3 py-2 border-t border-zinc-200 dark:border-zinc-700">
+        @include('partials.dark-mode-toggle')
+    </div>
+
     <x-desktop-user-menu class="hidden lg:block" :name="auth()->user()->name" />
 </flux:sidebar>
 

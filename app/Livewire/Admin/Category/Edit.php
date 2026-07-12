@@ -8,7 +8,9 @@ use Livewire\Component;
 class Edit extends Component
 {
     public Category $category;
+
     public $name;
+
     public $slug;
 
     protected $rules = [
@@ -31,8 +33,8 @@ class Edit extends Component
     public function update()
     {
         $this->validate([
-            'name' => 'required|string|max:50|unique:categories,name,' . $this->category->id,
-            'slug' => 'required|string|max:50|unique:categories,slug,' . $this->category->id . '|regex:/^[a-z0-9-]+$/',
+            'name' => 'required|string|max:50|unique:categories,name,'.$this->category->id,
+            'slug' => 'required|string|max:50|unique:categories,slug,'.$this->category->id.'|regex:/^[a-z0-9-]+$/',
         ]);
 
         $this->category->update([
@@ -41,6 +43,7 @@ class Edit extends Component
         ]);
 
         session()->flash('message', 'Kategori berhasil diperbarui.');
+
         return $this->redirectRoute('admin.categories.index');
     }
 

@@ -8,6 +8,7 @@ use Livewire\Component;
 class Create extends Component
 {
     public $name;
+
     public $slug;
 
     protected $rules = [
@@ -25,6 +26,7 @@ class Create extends Component
         $this->validate();
         Tag::create(['name' => $this->name, 'slug' => $this->slug]);
         session()->flash('message', 'Tag berhasil ditambahkan.');
+
         return $this->redirectRoute('admin.tags.index');
     }
 

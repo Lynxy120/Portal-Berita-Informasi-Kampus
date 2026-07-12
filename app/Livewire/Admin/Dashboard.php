@@ -40,28 +40,16 @@ class Dashboard extends Component
     {
         $weekAgo = Carbon::now()->subDays(7);
 
-        $articles = Article::query()
+        return Article::query()
             ->select('articles.id', 'articles.title', 'articles.slug', 'articles.category_id', 'articles.user_id', 'articles.views')
             ->with(['category:id,name', 'user:id,name'])
             ->where('status', 'published')
             ->where('published_at', '>=', $weekAgo)
-            ->get()
-            ->map(function ($article) use ($weekAgo) {
-                $recentViews = $article->views;
-                $recentLikes = $article->likes()
-                    ->where('created_at', '>=', $weekAgo)
-                    ->count();
-
-                $article->trending_score = ($recentViews * 0.4) + ($recentLikes * 0.6);
-                $article->recent_likes = $recentLikes;
-
-                return $article;
-            })
-            ->sortByDesc('trending_score')
+            ->withCount(['likes as recent_likes' => fn ($q) => $q->where('created_at', '>=', $weekAgo)])
+            ->selectRaw('(views * 0.4 + (SELECT COUNT(*) FROM article_likes WHERE article_likes.article_id = articles.id AND article_likes.created_at >= ?) * 0.6) as trending_score', [$weekAgo])
+            ->orderByDesc('trending_score')
             ->take(3)
-            ->values();
-
-        return $articles;
+            ->get();
     }
 
     /**

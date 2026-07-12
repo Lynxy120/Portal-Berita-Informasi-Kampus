@@ -12,7 +12,7 @@ class AdminSeeder extends Seeder
     {
         User::firstOrCreate(
             [
-                'email' => 'admin@kampus.com'
+                'email' => 'admin@kampus.com',
             ],
             [
                 'name' => 'Administrator',

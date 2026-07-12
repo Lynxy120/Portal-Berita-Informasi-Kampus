@@ -8,7 +8,9 @@ use Livewire\Component;
 class Edit extends Component
 {
     public Tag $tag;
+
     public $name;
+
     public $slug;
 
     public function mount(Tag $tag)
@@ -26,12 +28,13 @@ class Edit extends Component
     public function update()
     {
         $this->validate([
-            'name' => 'required|string|max:50|unique:tags,name,' . $this->tag->id,
-            'slug' => 'required|string|max:50|unique:tags,slug,' . $this->tag->id . '|regex:/^[a-z0-9-]+$/',
+            'name' => 'required|string|max:50|unique:tags,name,'.$this->tag->id,
+            'slug' => 'required|string|max:50|unique:tags,slug,'.$this->tag->id.'|regex:/^[a-z0-9-]+$/',
         ]);
 
         $this->tag->update(['name' => $this->name, 'slug' => $this->slug]);
         session()->flash('message', 'Tag berhasil diperbarui.');
+
         return $this->redirectRoute('admin.tags.index');
     }
 

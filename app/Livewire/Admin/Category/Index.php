@@ -18,8 +18,8 @@ class Index extends Component
     {
         $categories = Category::query()
             ->when($this->search, function ($query) {
-                $query->where('name', 'like', '%' . $this->search . '%')
-                    ->orWhere('slug', 'like', '%' . $this->search . '%');
+                $query->where('name', 'like', '%'.$this->search.'%')
+                    ->orWhere('slug', 'like', '%'.$this->search.'%');
             })
             ->orderBy('created_at', 'desc')
             ->paginate(10);
@@ -32,10 +32,9 @@ class Index extends Component
     public function delete($id)
     {
         $category = Category::findOrFail($id);
-        // Cek apakah category masih dipakai di artikel (optional)
-        // if ($category->articles()->count() > 0) { ... }
         $category->delete();
         session()->flash('message', 'Kategori berhasil dihapus.');
+
         return $this->redirectRoute('admin.categories.index');
     }
 }

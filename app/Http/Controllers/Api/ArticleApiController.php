@@ -16,8 +16,8 @@ class ArticleApiController extends Controller
 
         if ($request->has('search')) {
             $query->where(function ($q) use ($request) {
-                $q->where('title', 'like', '%' . $request->search . '%')
-                    ->orWhere('content', 'like', '%' . $request->search . '%');
+                $q->where('title', 'like', '%'.$request->search.'%')
+                    ->orWhere('content', 'like', '%'.$request->search.'%');
             });
         }
 
@@ -29,7 +29,7 @@ class ArticleApiController extends Controller
 
         return ArticleResource::collection($articles)->additional([
             'status' => 'success',
-            'message' => 'Berhasil memuat daftar artikel.'
+            'message' => 'Berhasil memuat daftar artikel.',
         ]);
     }
 
@@ -43,7 +43,7 @@ class ArticleApiController extends Controller
             ->get();
 
         return ArticleResource::collection($articles)->additional([
-            'status' => 'success'
+            'status' => 'success',
         ]);
     }
 
@@ -54,10 +54,10 @@ class ArticleApiController extends Controller
             ->where('status', 'published')
             ->first();
 
-        if (!$article) {
+        if (! $article) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Artikel tidak ditemukan atau belum diterbitkan.'
+                'message' => 'Artikel tidak ditemukan atau belum diterbitkan.',
             ], 404);
         }
 
@@ -66,7 +66,7 @@ class ArticleApiController extends Controller
 
         return (new ArticleResource($article))->additional([
             'status' => 'success',
-            'message' => 'Detail artikel berhasil dimuat.'
+            'message' => 'Detail artikel berhasil dimuat.',
         ]);
     }
 }

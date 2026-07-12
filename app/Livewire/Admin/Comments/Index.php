@@ -11,8 +11,11 @@ class Index extends Component
     use WithPagination;
 
     public string $search = '';
+
     public string $statusFilter = 'pending'; // Options: 'all', 'pending', 'approved'
+
     public array $selectedComments = []; // Untuk bulk actions
+
     public bool $selectAll = false;
 
     protected $queryString = [
@@ -41,7 +44,7 @@ class Index extends Component
                 }
             })
                 ->pluck('id')
-                ->map(fn($id) => (string)$id)
+                ->map(fn ($id) => (string) $id)
                 ->toArray();
         } else {
             $this->selectedComments = [];
@@ -76,11 +79,13 @@ class Index extends Component
      */
     public function bulkApprove(): void
     {
-        if (empty($this->selectedComments)) return;
+        if (empty($this->selectedComments)) {
+            return;
+        }
 
         ArticleComment::whereIn('id', $this->selectedComments)->update(['is_approved' => 1]);
 
-        session()->flash('message', count($this->selectedComments) . " komentar berhasil disetujui massal.");
+        session()->flash('message', count($this->selectedComments).' komentar berhasil disetujui massal.');
         $this->resetAction();
     }
 
@@ -89,11 +94,13 @@ class Index extends Component
      */
     public function bulkReject(): void
     {
-        if (empty($this->selectedComments)) return;
+        if (empty($this->selectedComments)) {
+            return;
+        }
 
         ArticleComment::whereIn('id', $this->selectedComments)->delete();
 
-        session()->flash('message', count($this->selectedComments) . " komentar berhasil dihapus massal.");
+        session()->flash('message', count($this->selectedComments).' komentar berhasil dihapus massal.');
         $this->resetAction();
     }
 
@@ -115,11 +122,11 @@ class Index extends Component
         }
 
         // Filter Pencarian Teks (Berdasarkan Isi atau Nama Komentator)
-        if (!empty($this->search)) {
+        if (! empty($this->search)) {
             $query->where(function ($q) {
-                $q->where('content', 'like', '%' . $this->search . '%')
+                $q->where('content', 'like', '%'.$this->search.'%')
                     ->orWhereHas('user', function ($userQuery) {
-                        $userQuery->where('name', 'like', '%' . $this->search . '%');
+                        $userQuery->where('name', 'like', '%'.$this->search.'%');
                     });
             });
         }

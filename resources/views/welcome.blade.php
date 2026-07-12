@@ -5,6 +5,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mading Digital - Portal Berita Kampus</title>
+    <script>
+        (function() {
+            var stored = localStorage.getItem('dark-mode');
+            var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            var isDark = stored !== null ? stored === 'true' : prefersDark;
+            if (isDark) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        })();
+    </script>
     <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
@@ -18,14 +30,6 @@
 </head>
 
 <body class="bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-50 transition-colors duration-200">
-    <script>
-        (function() {
-            const stored = localStorage.getItem('dark-mode');
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            const isDark = stored !== null ? stored === 'true' : prefersDark;
-            if (isDark) document.documentElement.classList.add('dark');
-        })();
-    </script>
 
     <nav
         class="sticky top-0 z-50 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md border-b border-slate-200 dark:border-zinc-800">
@@ -66,21 +70,31 @@
                     @endguest
 
                     @auth
-                        <div class="flex items-center gap-3 bg-slate-100 dark:bg-zinc-800 px-3 py-1.5 rounded-full">
-                            <img src="{{ auth()->user()->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode(auth()->user()->name) }}"
-                                class="w-6 h-6 rounded-full border border-indigo-500" alt="Avatar">
-                            <span class="text-xs font-bold max-w-[100px] truncate">{{ auth()->user()->name }}</span>
-
-                            @if (in_array(auth()->user()->role, ['admin', 'editor']))
-                                <a href="{{ route('dashboard') }}"
-                                    class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline pl-1 border-l border-slate-300 dark:border-zinc-600">Console</a>
-                            @else
-                                <form method="POST" action="/logout" class="inline">
+                        <div x-data="{ open: false }" class="relative">
+                            <button x-on:click="open = !open" class="flex items-center gap-2 bg-slate-100 dark:bg-zinc-800 px-3 py-1.5 rounded-full hover:bg-slate-200 dark:hover:bg-zinc-700 transition">
+                                <img src="{{ auth()->user()->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode(auth()->user()->name) }}"
+                                    class="w-6 h-6 rounded-full border border-indigo-500" alt="Avatar">
+                                <span class="text-xs font-bold max-w-[100px] truncate text-slate-700 dark:text-zinc-200">{{ auth()->user()->name }}</span>
+                                <svg class="w-3 h-3 text-slate-400 transition-transform" :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                            <div x-show="open" x-on:click.away="open = false" x-transition
+                                class="absolute right-0 mt-2 w-48 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-lg py-1 z-50">
+                                <a href="{{ route('profile') }}" class="block px-4 py-2 text-sm text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800 transition">
+                                    👤 Profil Saya
+                                </a>
+                                @if (in_array(auth()->user()->role, ['admin', 'editor']))
+                                    <a href="{{ route('dashboard') }}" class="block px-4 py-2 text-sm text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800 transition">
+                                        📊 Dashboard
+                                    </a>
+                                @endif
+                                <hr class="border-slate-100 dark:border-zinc-800 my-1">
+                                <form method="POST" action="{{ route('logout') }}">
                                     @csrf
-                                    <button type="submit"
-                                        class="text-xs font-bold text-red-500 hover:underline pl-1 border-l border-slate-300 dark:border-zinc-600">Keluar</button>
+                                    <button type="submit" class="w-full text-left px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-slate-50 dark:hover:bg-zinc-800 transition">
+                                        🚪 Keluar
+                                    </button>
                                 </form>
-                            @endif
+                            </div>
                         </div>
                     @endauth
                 </div>

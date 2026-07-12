@@ -60,10 +60,16 @@ class Index extends Component
 
     public function markNotificationRead(string $notificationId): void
     {
-        Auth::user()
+        $notification = Auth::user()
             ->notifications()
             ->where('id', $notificationId)
-            ->update(['read_at' => now()]);
+            ->first();
+
+        if ($notification) {
+            $notification->update(['read_at' => now()]);
+
+            $this->redirect($notification->data['url'] ?? route('home'));
+        }
     }
 
     public function markAllNotificationsRead(): void
@@ -77,7 +83,7 @@ class Index extends Component
     public function render()
     {
         $user = Auth::user();
-        $user->loadCount('likedArticles');
+        $user->loadCount('articles', 'likedArticles');
 
         $likedArticles = $user->likedArticles()
             ->with(['category', 'user'])

@@ -88,6 +88,11 @@ class Article extends Model
         return $this->belongsToMany(User::class, 'article_likes')->withTimestamps();
     }
 
+    public function pageViews(): HasMany
+    {
+        return $this->hasMany(PageView::class);
+    }
+
     public function subscribers(): HasManyThrough
     {
         return $this->hasManyThrough(

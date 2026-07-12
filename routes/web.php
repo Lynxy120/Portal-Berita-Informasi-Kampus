@@ -15,6 +15,7 @@ use App\Livewire\Admin\Category\Create;
 use App\Livewire\Admin\Category\Edit;
 use App\Livewire\Admin\Comments\Index as CommentIndex;
 use App\Livewire\Admin\Dashboard;
+use App\Livewire\Profile\Index as ProfileIndex;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\Tag;
@@ -80,6 +81,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         return redirect()->route('home')->with('status', 'Selamat datang kembali, '.$user->name);
     })->name('dashboard');
+
+    Route::get('/profile', ProfileIndex::class)->name('profile');
 });
 
 Route::middleware(['auth', AdminMiddleware::class])
@@ -131,6 +134,8 @@ Route::prefix('api')->name('api.')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/me', [AuthApiController::class, 'me'])->name('me');
         Route::get('/user/profile', [UserApiController::class, 'profile'])->name('user.profile');
+        Route::put('/user/notifications/read-all', [UserApiController::class, 'markAllNotificationsRead'])->name('user.notifications.read-all');
+        Route::put('/user/notifications/{id}/read', [UserApiController::class, 'markNotificationRead'])->name('user.notifications.read');
         Route::post('/logout', [AuthApiController::class, 'logout'])->name('logout');
         Route::post('/articles/{id}/like', [LikeApiController::class, 'toggle'])->name('articles.like');
         Route::post('/articles/{articleId}/comments', [CommentApiController::class, 'store'])->name('comments.store');

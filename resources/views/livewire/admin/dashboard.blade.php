@@ -1,4 +1,4 @@
-<div class="space-y-6 p-6 min-h-screen bg-slate-50 dark:bg-zinc-950 transition-colors duration-300">
+<div class="space-y-6 p-6 min-h-screen bg-slate-50 dark:bg-zinc-950 transition-colors duration-300" wire:poll.30s>
 
     {{-- Header --}}
     <div class="flex items-center justify-between">
@@ -160,7 +160,7 @@
                     @endforeach
                 </svg>
             </div>
-            <p class="text-xs text-slate-400 dark:text-zinc-500 mt-2 text-center">Total views per hari dari artikel yang dibuat pada hari tersebut.</p>
+            <p class="text-xs text-slate-400 dark:text-zinc-500 mt-2 text-center">Jumlah kunjungan halaman artikel per hari (7 hari terakhir).</p>
         </div>
 
         {{-- Top 3 Trending Articles --}}

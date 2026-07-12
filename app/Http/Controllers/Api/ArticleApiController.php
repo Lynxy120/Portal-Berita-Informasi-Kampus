@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ArticleResource;
 use App\Models\Article;
+use App\Models\PageView;
 use Illuminate\Http\Request;
 
 class ArticleApiController extends Controller
@@ -47,7 +48,7 @@ class ArticleApiController extends Controller
         ]);
     }
 
-    public function show(string $slug)
+    public function show(Request $request, string $slug)
     {
         $article = Article::with(['category', 'user', 'tags', 'musicTrack'])
             ->where('slug', $slug)
@@ -63,6 +64,12 @@ class ArticleApiController extends Controller
 
         // Naikkan hitungan view pembaca secara aman
         $article->increment('views');
+
+        PageView::create([
+            'article_id' => $article->id,
+            'user_id' => $request->user()?->id,
+            'ip_address' => $request->ip(),
+        ]);
 
         return (new ArticleResource($article))->additional([
             'status' => 'success',

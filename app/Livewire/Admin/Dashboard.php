@@ -7,6 +7,7 @@ use App\Models\ArticleComment;
 use App\Models\ArticleLike;
 use App\Models\Category;
 use App\Models\NewsletterSubscriber;
+use App\Models\PageView;
 use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Support\Carbon;
@@ -64,21 +65,21 @@ class Dashboard extends Component
             $date = Carbon::now()->subDays($i);
             $days->push([
                 'label' => $date->format('d M'),
+                'key' => $date->format('Y-m-d'),
                 'count' => 0,
             ]);
         }
 
-        $viewsPerDay = Article::query()
-            ->selectRaw('DATE(created_at) as day, SUM(views) as total')
+        $viewsPerDay = PageView::query()
+            ->selectRaw('DATE(created_at) as day, COUNT(*) as total')
             ->where('created_at', '>=', Carbon::now()->subDays(6)->startOfDay())
             ->groupBy(DB::raw('DATE(created_at)'))
             ->get()
             ->pluck('total', 'day');
 
         foreach ($days as &$day) {
-            $dayKey = Carbon::parse($day['label'].' '.now()->year)->format('Y-m-d');
-            if ($viewsPerDay->has($dayKey)) {
-                $day['count'] = (int) $viewsPerDay[$dayKey];
+            if ($viewsPerDay->has($day['key'])) {
+                $day['count'] = (int) $viewsPerDay[$day['key']];
             }
         }
 

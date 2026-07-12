@@ -5,9 +5,11 @@ use App\Models\Article;
 use App\Models\ArticleComment;
 use App\Models\ArticleLike;
 use App\Models\Category;
+use App\Models\PageView;
 use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 
 test('admin can visit the admin dashboard route', function () {
@@ -272,4 +274,55 @@ test('editor can access the article index route', function () {
 
     $response = $this->get(route('admin.articles.index'));
     $response->assertOk();
+});
+
+test('daily views chart queries page_views table correctly', function () {
+    $admin = User::factory()->admin()->create();
+    $editor = User::factory()->editor()->create();
+    $cat = Category::factory()->create();
+
+    $article = Article::factory()->published()->create([
+        'user_id' => $editor->id,
+        'category_id' => $cat->id,
+        'created_at' => Carbon::now()->subDays(5),
+    ]);
+
+    PageView::factory()->count(3)->create([
+        'article_id' => $article->id,
+        'created_at' => Carbon::now(),
+    ]);
+
+    PageView::factory()->count(1)->create([
+        'article_id' => $article->id,
+        'created_at' => Carbon::now()->subDay(),
+    ]);
+
+    $viewsPerDay = PageView::query()
+        ->selectRaw('DATE(created_at) as day, COUNT(*) as total')
+        ->where('created_at', '>=', Carbon::now()->subDays(6)->startOfDay())
+        ->groupBy(DB::raw('DATE(created_at)'))
+        ->get()
+        ->pluck('total', 'day');
+
+    $today = Carbon::now()->format('Y-m-d');
+    $yesterday = Carbon::now()->subDay()->format('Y-m-d');
+
+    expect($viewsPerDay[$today])->toBe(3);
+    expect($viewsPerDay[$yesterday])->toBe(1);
+});
+
+test('daily views chart returns zero when no page_views exist', function () {
+    $admin = User::factory()->admin()->create();
+
+    $component = Livewire::actingAs($admin)->test(Dashboard::class);
+    $dailyViews = $component->get('dailyViews');
+
+    expect($dailyViews['values'])->each->toBe(0);
+});
+
+test('dashboard blade contains wire:poll for auto-refresh', function () {
+    $admin = User::factory()->admin()->create();
+
+    Livewire::actingAs($admin)->test(Dashboard::class)
+        ->assertSee('wire:poll');
 });

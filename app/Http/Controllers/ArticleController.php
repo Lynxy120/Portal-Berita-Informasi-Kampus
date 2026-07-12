@@ -4,13 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Article;
 use App\Models\ArticleComment;
+use App\Models\PageView;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ArticleController extends Controller
 {
-    public function show(string $slug): View
+    public function show(Request $request, string $slug): View
     {
         $article = Article::with(['user', 'category', 'tags', 'musicTrack', 'comments' => function ($query) {
             $query->where('is_approved', 1)->with('user')->latest();
@@ -20,6 +21,12 @@ class ArticleController extends Controller
             ->firstOrFail();
 
         $article->increment('views');
+
+        PageView::create([
+            'article_id' => $article->id,
+            'user_id' => auth()->id(),
+            'ip_address' => $request->ip(),
+        ]);
 
         return view('articles.show', compact('article'));
     }

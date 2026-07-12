@@ -11,7 +11,7 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-5">
         <div
             class="p-5 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs flex items-center space-x-4">
             <div class="p-3 bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 rounded-lg">
@@ -41,6 +41,33 @@
 
         <div
             class="p-5 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs flex items-center space-x-4">
+            <div class="p-3 bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 rounded-lg">
+                ❤️
+            </div>
+            <div>
+                <p class="text-xs font-medium text-slate-500 dark:text-zinc-400 uppercase tracking-wider">Total Likes</p>
+                <h3 class="text-2xl font-bold text-slate-900 dark:text-zinc-50">
+                    {{ number_format($stats['total_likes']) }}</h3>
+                <span class="text-xs text-slate-400 dark:text-zinc-500">Interaksi pembaca</span>
+            </div>
+        </div>
+
+        <div
+            class="p-5 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs flex items-center space-x-4">
+            <div class="p-3 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 rounded-lg">
+                🔔
+            </div>
+            <div>
+                <p class="text-xs font-medium text-slate-500 dark:text-zinc-400 uppercase tracking-wider">Newsletter
+                    Followers</p>
+                <h3 class="text-2xl font-bold text-slate-900 dark:text-zinc-50">
+                    {{ number_format($stats['total_subscribers']) }}</h3>
+                <span class="text-xs text-slate-400 dark:text-zinc-500">Subscriber aktif</span>
+            </div>
+        </div>
+
+        <div
+            class="p-5 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs flex items-center space-x-4">
             <div class="p-3 bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 rounded-lg">
                 💬
             </div>
@@ -55,21 +82,6 @@
                 @else
                     <span class="text-xs text-emerald-600 font-medium">✓ Semua Bersih</span>
                 @endif
-            </div>
-        </div>
-
-        <div
-            class="p-5 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs flex items-center space-x-4">
-            <div class="p-3 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 rounded-lg">
-                📈
-            </div>
-            <div>
-                <p class="text-xs font-medium text-slate-500 dark:text-zinc-400 uppercase tracking-wider">Rata-rata
-                    Views</p>
-                <h3 class="text-2xl font-bold text-slate-900 dark:text-zinc-50">
-                    {{ $stats['total_articles'] > 0 ? round($stats['total_views'] / $stats['total_articles'], 1) : 0 }}
-                </h3>
-                <span class="text-xs text-slate-400 dark:text-zinc-500">Per artikel berita</span>
             </div>
         </div>
     </div>

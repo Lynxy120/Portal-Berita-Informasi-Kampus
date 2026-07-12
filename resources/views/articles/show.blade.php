@@ -53,6 +53,13 @@
                 <span>{{ $article->created_at->diffForHumans() }}</span>
                 <span>•</span>
                 <span class="flex items-center gap-1">👁️ {{ $article->views }} Pembaca</span>
+                <span>•</span>
+                <span class="flex items-center gap-1">❤️ {{ $article->likes_count ?? $article->likes()->count() }} Suka</span>
+            </div>
+
+            <div class="flex items-center gap-3 mt-4">
+                <livewire:article.like-button :articleId="$article->id" :key="'like-'.$article->id" />
+                <livewire:article.subscribe-button :categoryId="$article->category_id" :key="'sub-'.$article->category_id" />
             </div>
         </header>
 

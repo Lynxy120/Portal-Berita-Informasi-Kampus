@@ -4,6 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Str;
 
 class Article extends Model
@@ -39,7 +42,7 @@ class Article extends Model
         });
 
         static::updating(function ($article) {
-            if ($article->isDirty('title') && !$article->isDirty('slug')) {
+            if ($article->isDirty('title') && ! $article->isDirty('slug')) {
                 $article->slug = Str::slug($article->title);
             }
         });
@@ -75,6 +78,38 @@ class Article extends Model
         return $this->hasMany(ArticleComment::class);
     }
 
+    public function likes(): HasMany
+    {
+        return $this->hasMany(ArticleLike::class);
+    }
+
+    public function likedByUsers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'article_likes')->withTimestamps();
+    }
+
+    public function subscribers(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            NewsletterSubscriber::class,
+            Category::class,
+            'id',       // categories.id
+            'user_id',  // newsletter_subscribers.user_id
+            'category_id', // articles.category_id
+            'id'        // categories.id (via article's category)
+        );
+    }
+
+    public function getLikesCountAttribute(): int
+    {
+        return $this->likes()->count();
+    }
+
+    public function getSubscribersCountAttribute(): int
+    {
+        return $this->subscribers()->distinct('user_id')->count();
+    }
+
     public function scopePublished($query)
     {
         return $query->where('status', 'published');
@@ -97,6 +132,6 @@ class Article extends Model
 
     public function getThumbnailUrlAttribute()
     {
-        return $this->thumbnail ? asset('storage/' . $this->thumbnail) : null;
+        return $this->thumbnail ? asset('storage/'.$this->thumbnail) : null;
     }
 }

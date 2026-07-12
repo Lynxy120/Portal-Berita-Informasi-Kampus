@@ -2,8 +2,9 @@
 
 namespace App\Livewire\Admin\Articles;
 
+use App\Events\NewsPublishedUpdate;
 use App\Models\Article;
-use Illuminate\Support\Facades\Gate;
+use App\Models\NewsletterSubscriber;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -12,7 +13,9 @@ class Index extends Component
     use WithPagination;
 
     public $search = '';
+
     public $status = '';
+
     public $perPage = 10;
 
     protected $queryString = ['search', 'status', 'perPage'];
@@ -56,11 +59,16 @@ class Index extends Component
             abort(403, 'You can only change your own articles.');
         }
 
+        $wasPublished = $article->status === 'published';
         $article->status = $status;
         if ($status === 'published' && empty($article->published_at)) {
             $article->published_at = now();
         }
         $article->save();
+
+        if ($status === 'published' && ! $wasPublished) {
+            NewsPublishedUpdate::dispatch($article);
+        }
 
         session()->flash('message', 'Status artikel berhasil diperbarui.');
         $this->dispatch('refresh');
@@ -68,13 +76,16 @@ class Index extends Component
 
     public function render()
     {
-        $query = Article::with(['user', 'category', 'tags']);
+        $totalFollowers = NewsletterSubscriber::count();
+
+        $query = Article::with(['user', 'category', 'tags'])
+            ->withCount('likes');
 
         // Search
         if ($this->search) {
             $query->where(function ($q) {
-                $q->where('title', 'like', '%' . $this->search . '%')
-                    ->orWhere('content', 'like', '%' . $this->search . '%');
+                $q->where('title', 'like', '%'.$this->search.'%')
+                    ->orWhere('content', 'like', '%'.$this->search.'%');
             });
         }
 
@@ -92,6 +103,7 @@ class Index extends Component
 
         return view('livewire.admin.articles.index', [
             'articles' => $articles,
+            'totalFollowers' => $totalFollowers,
         ])->layout('layouts.app');
     }
 }

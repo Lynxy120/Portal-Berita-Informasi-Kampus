@@ -2,12 +2,12 @@
 
 namespace App\Livewire\Admin\Articles;
 
+use App\Events\NewsPublishedUpdate;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\MusicTrack;
 use App\Models\Tag;
 use App\Services\SpotifyService;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Component;
@@ -20,21 +20,33 @@ class Form extends Component
     public Article $article;
 
     public $title = '';
+
     public $slug = '';
+
     public $category_id = '';
+
     public $content = '';
+
     public $excerpt = '';
+
     public $thumbnail = null; // for upload
+
     public $currentThumbnail = null; // to display existing
+
     public $status = 'draft';
+
     public $is_featured = false;
+
     public $music_track_id = null;
+
     public $tagsInput = ''; // comma separated string
 
     public $isEdit = false;
 
     public string $trackSearch = '';
+
     public array $trackSearchResults = [];
+
     public ?array $selectedTrack = null;
 
     protected $rules = [
@@ -81,7 +93,7 @@ class Form extends Component
                 }
             }
         } else {
-            $this->article = new Article();
+            $this->article = new Article;
             $this->isEdit = false;
         }
     }
@@ -90,6 +102,7 @@ class Form extends Component
     {
         if (Str::length($value) < 3) {
             $this->trackSearchResults = [];
+
             return;
         }
 
@@ -110,7 +123,7 @@ class Form extends Component
 
     public function updatedTitle()
     {
-        if (!$this->isEdit || empty($this->slug)) {
+        if (! $this->isEdit || empty($this->slug)) {
             $this->slug = Str::slug($this->title);
         }
     }
@@ -172,15 +185,23 @@ class Form extends Component
         }
 
         // For new article or update
+        $isNewPublished = false;
         if ($this->isEdit) {
             // Authorization: editor can only edit own articles
             if (auth()->user()->role === 'editor' && $this->article->user_id !== auth()->id()) {
                 abort(403, 'You can only edit your own articles.');
             }
+            $wasPublished = $this->article->status === 'published';
             $this->article->update($data);
             $article = $this->article;
+            $isNewPublished = $this->status === 'published' && ! $wasPublished;
         } else {
             $article = Article::create($data);
+            $isNewPublished = $this->status === 'published';
+        }
+
+        if ($isNewPublished) {
+            NewsPublishedUpdate::dispatch($article);
         }
 
         // Sync tags
@@ -214,7 +235,7 @@ class Form extends Component
     public function render()
     {
         $categories = Category::orderBy('name')->get();
-        $musicTracks = \App\Models\MusicTrack::orderBy('title')->get();
+        $musicTracks = MusicTrack::orderBy('title')->get();
 
         // Set agar menggunakan layout template bawaan starter kit
         return view('livewire.admin.articles.form', [

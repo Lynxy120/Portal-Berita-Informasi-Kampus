@@ -29,6 +29,17 @@
         </div>
     </div>
 
+    <div class="flex items-center gap-4 mt-4 text-sm text-gray-500 dark:text-gray-400">
+        <span class="inline-flex items-center gap-1.5">
+            <span class="text-base">❤️</span>
+            {{ number_format($articles->sum('likes_count')) }} Total Likes
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+            <span class="text-base">👥</span>
+            {{ number_format($totalFollowers) }} Newsletter Followers
+        </span>
+    </div>
+
     <div class="mt-6 bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-md">
         <ul class="divide-y divide-gray-200 dark:divide-gray-700">
             @forelse ($articles as $article)
@@ -74,13 +85,20 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="mt-2 flex flex-wrap gap-1">
-                            @foreach ($article->tags as $tag)
-                                <span wire:key="article-{{ $article->id }}-tag-{{ $tag->id }}"
-                                    class="px-2 py-1 text-xs rounded-full bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200">
-                                    {{ $tag->name }}
-                                </span>
-                            @endforeach
+                        <div class="mt-2 flex items-center justify-between">
+                            <div class="flex flex-wrap gap-1">
+                                @foreach ($article->tags as $tag)
+                                    <span wire:key="article-{{ $article->id }}-tag-{{ $tag->id }}"
+                                        class="px-2 py-1 text-xs rounded-full bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200">
+                                        {{ $tag->name }}
+                                    </span>
+                                @endforeach
+                            </div>
+                            <div class="flex items-center gap-3 text-xs text-gray-400 dark:text-gray-500 shrink-0">
+                                <span title="Likes">❤️ {{ $article->likes_count ?? 0 }}</span>
+                                <span title="Views">👁️ {{ number_format($article->views) }}</span>
+                                <span title="Newsletter Followers">👥 {{ number_format($totalFollowers) }}</span>
+                            </div>
                         </div>
                     </div>
                 </li>

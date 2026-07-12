@@ -2,10 +2,8 @@
 
 namespace App\Http\Resources;
 
-use App\Http\Resources\MusicTrackResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Storage;
 
 class ArticleResource extends JsonResource
 {
@@ -17,8 +15,10 @@ class ArticleResource extends JsonResource
             'slug' => $this->slug,
             'excerpt' => $this->excerpt,
             'content' => $this->content,
-            'thumbnail_url' => $this->thumbnail ? asset('storage/' . $this->thumbnail) : 'https://placehold.co/600x400/png?text=No+Image',
+            'thumbnail_url' => $this->thumbnail ? asset('storage/'.$this->thumbnail) : 'https://placehold.co/600x400/png?text=No+Image',
             'views' => (int) $this->views,
+            'likes_count' => $this->likes()->count(),
+            'is_liked' => $request->user()?->hasLikedArticle($this->resource) ?? false,
             'is_featured' => (bool) $this->is_featured,
             'published_at' => $this->published_at ? $this->published_at->toISOString() : null,
             'category' => [
@@ -27,9 +27,9 @@ class ArticleResource extends JsonResource
             ],
             'author' => [
                 'name' => $this->user?->name,
-                'avatar' => $this->user?->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode($this->user?->name),
+                'avatar' => $this->user?->avatar ?? 'https://ui-avatars.com/api/?name='.urlencode($this->user?->name),
             ],
-            'tags' => $this->tags->map(fn($tag) => [
+            'tags' => $this->tags->map(fn ($tag) => [
                 'id' => $tag->id,
                 'name' => $tag->name,
             ]),

@@ -4,8 +4,9 @@ namespace App\Livewire\Admin;
 
 use App\Models\Article;
 use App\Models\ArticleComment;
+use App\Models\ArticleLike;
 use App\Models\Category;
-use Illuminate\Support\Facades\DB;
+use App\Models\NewsletterSubscriber;
 use Livewire\Component;
 
 class Dashboard extends Component
@@ -19,6 +20,8 @@ class Dashboard extends Component
             'total_articles' => Article::count(),
             'published_articles' => Article::where('status', 'published')->count(),
             'total_views' => (int) Article::sum('views'),
+            'total_likes' => (int) ArticleLike::count(),
+            'total_subscribers' => NewsletterSubscriber::count(),
             'pending_comments' => ArticleComment::where('is_approved', 0)->count(),
         ];
     }

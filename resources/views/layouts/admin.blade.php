@@ -59,6 +59,7 @@
     </div>
 
     @livewireScripts
+    @include('partials.live-time')
     @fluxScripts @stack('scripts')
 </body>
 

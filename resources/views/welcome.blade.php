@@ -156,7 +156,10 @@
                         </p>
 
                         <div class="text-xs text-slate-400 font-medium pointer-events-none">
-                            Oleh {{ $mainFeature->user->name }} • {{ $mainFeature->published_at?->diffForHumans() }}
+                            Oleh {{ $mainFeature->user->name }} •
+                            @if ($mainFeature->published_at)
+                                <time datetime="{{ $mainFeature->published_at->toIso8601String() }}" data-live-time>{{ $mainFeature->published_at->diffForHumans() }}</time>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -284,8 +287,12 @@
                                 <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
                                     <div class="space-y-2">
                                         <div class="text-[11px] text-slate-400 font-medium">
-                                            {{ $article->published_at?->translatedFormat('d M Y') ?? 'Draft' }} • 👁️
-                                            {{ $article->views }} Views
+                                            @if ($article->published_at)
+                                                <time datetime="{{ $article->published_at->toIso8601String() }}" data-live-time>{{ $article->published_at->diffForHumans() }}</time>
+                                            @else
+                                                Draft
+                                            @endif
+                                            • 👁️ {{ $article->views }} Views
                                         </div>
 
                                         <h3
@@ -419,6 +426,8 @@
             }
         }
     </script>
+
+    @include('partials.live-time')
 </body>
 
 </html>

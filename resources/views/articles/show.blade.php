@@ -103,7 +103,7 @@
                 </div>
                 <span>Oleh <strong class="text-slate-700 dark:text-zinc-200">{{ $article->user->name }}</strong></span>
                 <span>•</span>
-                <span>{{ $article->created_at->diffForHumans() }}</span>
+                <time datetime="{{ $article->created_at->toIso8601String() }}" data-live-time>{{ $article->created_at->diffForHumans() }}</time>
                 <span>•</span>
                 <span class="flex items-center gap-1">👁️ {{ $article->views }} Pembaca</span>
                 <span>•</span>
@@ -192,8 +192,8 @@
                             <div class="flex items-center justify-between gap-2">
                                 <h4 class="text-sm font-semibold text-slate-800 dark:text-zinc-200 truncate">{{ $comment->user->name }}
                                 </h4>
-                                <span
-                                    class="text-[10px] text-slate-400 dark:text-zinc-500 whitespace-nowrap">{{ $comment->created_at->diffForHumans() }}</span>
+                                <time datetime="{{ $comment->created_at->toIso8601String() }}" data-live-time
+                                    class="text-[10px] text-slate-400 dark:text-zinc-500 whitespace-nowrap">{{ $comment->created_at->diffForHumans() }}</time>
                             </div>
                             <p class="text-sm text-slate-600 dark:text-zinc-400 mt-1.5 leading-relaxed">
                                 {{ $comment->content }}
@@ -210,6 +210,8 @@
         </section>
 
     </main>
+
+    @include('partials.live-time')
 </body>
 
 </html>

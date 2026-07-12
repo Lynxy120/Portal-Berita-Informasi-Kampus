@@ -155,9 +155,8 @@
                                         <span class="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300">
                                             {{ $article->category->name }}
                                         </span>
-                                        <span class="text-[10px] text-slate-400 dark:text-zinc-500">
-                                            {{ $article->published_at->diffForHumans() }}
-                                        </span>
+                                        <time datetime="{{ $article->published_at->toIso8601String() }}" data-live-time
+                                            class="text-[10px] text-slate-400 dark:text-zinc-500">{{ $article->published_at->diffForHumans() }}</time>
                                     </div>
                                     <h3 class="text-sm font-semibold text-slate-800 dark:text-zinc-200 line-clamp-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                                         {{ $article->title }}
@@ -223,9 +222,8 @@
                                     <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5 line-clamp-2">
                                         {{ $notification->data['message'] ?? '' }}
                                     </p>
-                                    <p class="text-[10px] text-slate-400 dark:text-zinc-500 mt-1.5">
-                                        {{ $notification->created_at->diffForHumans() }}
-                                    </p>
+                                    <time datetime="{{ $notification->created_at->toIso8601String() }}" data-live-time
+                                        class="text-[10px] text-slate-400 dark:text-zinc-500 mt-1.5">{{ $notification->created_at->diffForHumans() }}</time>
                                 </div>
                             </div>
                         @endforeach

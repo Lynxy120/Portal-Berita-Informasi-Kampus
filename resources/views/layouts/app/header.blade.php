@@ -80,6 +80,7 @@
             </flux:toast.group>
         @endpersist
 
+        @include('partials.live-time')
         @fluxScripts
     </body>
 </html>

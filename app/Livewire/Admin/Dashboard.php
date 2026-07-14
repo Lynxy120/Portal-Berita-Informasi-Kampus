@@ -12,12 +12,87 @@ use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 class Dashboard extends Component
 {
-    public function getStatsProperty(): array
+    public array $stats = [];
+
+    public ?Collection $trendingArticles = null;
+
+    public array $dailyViews = ['labels' => [], 'values' => [], 'max' => 1];
+
+    public array $chartLabels = [];
+
+    public array $chartValues = [];
+
+    public ?Collection $popularArticles = null;
+
+    public ?Collection $recentComments = null;
+
+    public ?Collection $categoryDistribution = null;
+
+    public string $liveUpdateTimestamp = '';
+
+    public function mount(): void
+    {
+        $this->loadDashboardMetrics();
+        $this->syncChartData();
+    }
+
+    /**
+     * Recalculate every metric on EVERY render so that wire:poll.30s
+     * always delivers fresh data to the browser without a full reload.
+     */
+    public function render()
+    {
+        $this->loadDashboardMetrics();
+        $this->syncChartData();
+
+        return view('livewire.admin.dashboard', [
+            'stats' => $this->stats,
+            'popularArticles' => $this->popularArticles,
+            'recentComments' => $this->recentComments,
+            'categories' => $this->categoryDistribution,
+            'trendingArticles' => $this->trendingArticles,
+            'dailyViews' => $this->dailyViews,
+            'chartLabels' => $this->chartLabels,
+            'chartValues' => $this->chartValues,
+            'liveUpdateTimestamp' => $this->liveUpdateTimestamp,
+        ])->layout('layouts.app');
+    }
+
+    /**
+     * Called by wire:poll.30s on the chart section.
+     * Recomputes everything + dispatches a browser event so
+     * Alpine.js / Chart.js can update the canvas without a full DOM patch.
+     */
+    public function refreshChart(): void
+    {
+        $this->loadDashboardMetrics();
+        $this->syncChartData();
+
+        $this->dispatch('chartDataUpdated', labels: $this->chartLabels, values: $this->chartValues);
+    }
+
+    private function syncChartData(): void
+    {
+        $this->chartLabels = $this->dailyViews['labels'];
+        $this->chartValues = $this->dailyViews['values'];
+    }
+
+    private function loadDashboardMetrics(): void
+    {
+        $this->liveUpdateTimestamp = now()->locale('id')->isoFormat('DD MMM YYYY HH:mm').' WIB';
+        $this->stats = $this->computeStats();
+        $this->trendingArticles = $this->computeTrendingArticles();
+        $this->dailyViews = $this->computeDailyViews();
+        $this->popularArticles = $this->computePopularArticles();
+        $this->recentComments = $this->computeRecentComments();
+        $this->categoryDistribution = $this->computeCategoryDistribution();
+    }
+
+    private function computeStats(): array
     {
         return [
             'total_articles' => Article::count(),
@@ -37,7 +112,7 @@ class Dashboard extends Component
      * Top 3 trending articles from the past 7 days using weighted score:
      * score = (views_in_7d * 0.4) + (likes_in_7d * 0.6)
      */
-    public function getTrendingArticlesProperty(): Collection
+    private function computeTrendingArticles(): Collection
     {
         $weekAgo = Carbon::now()->subDays(7);
 
@@ -54,11 +129,12 @@ class Dashboard extends Component
     }
 
     /**
-     * Daily views aggregated for the past 7 days, used for the SVG line chart.
+     * Aggregate page_views for the past 7 days, grouped by date.
+     * Uses PHP-side Carbon grouping to avoid DATE() timezone mismatches.
      *
-     * @return array{labels: array<int, string>, values: array<int, int>, max: int}
+     * @return array{labels: list<string>, values: list<int>, max: int}
      */
-    public function getDailyViewsProperty(): array
+    private function computeDailyViews(): array
     {
         $days = collect();
         for ($i = 6; $i >= 0; $i--) {
@@ -70,18 +146,18 @@ class Dashboard extends Component
             ]);
         }
 
-        $viewsPerDay = PageView::query()
-            ->selectRaw('DATE(created_at) as day, COUNT(*) as total')
+        $viewsByKey = PageView::query()
             ->where('created_at', '>=', Carbon::now()->subDays(6)->startOfDay())
-            ->groupBy(DB::raw('DATE(created_at)'))
             ->get()
-            ->pluck('total', 'day');
+            ->groupBy(fn (PageView $pv) => $pv->created_at->format('Y-m-d'))
+            ->map(fn ($group) => $group->count());
 
         foreach ($days as &$day) {
-            if ($viewsPerDay->has($day['key'])) {
-                $day['count'] = (int) $viewsPerDay[$day['key']];
+            if ($viewsByKey->has($day['key'])) {
+                $day['count'] = (int) $viewsByKey[$day['key']];
             }
         }
+        unset($day);
 
         $labels = array_column($days->toArray(), 'label');
         $values = array_column($days->toArray(), 'count');
@@ -94,10 +170,7 @@ class Dashboard extends Component
         ];
     }
 
-    /**
-     * Mengambil daftar artikel dengan views tertinggi (Popular Articles)
-     */
-    public function getPopularArticlesProperty(): Collection
+    private function computePopularArticles(): Collection
     {
         return Article::with(['category', 'user'])
             ->orderBy('views', 'desc')
@@ -105,10 +178,7 @@ class Dashboard extends Component
             ->get();
     }
 
-    /**
-     * Mengambil aktivitas komentar terbaru di sistem
-     */
-    public function getRecentCommentsProperty(): Collection
+    private function computeRecentComments(): Collection
     {
         return ArticleComment::with(['user', 'article'])
             ->orderBy('created_at', 'desc')
@@ -116,25 +186,10 @@ class Dashboard extends Component
             ->get();
     }
 
-    /**
-     * Mengambil distribusi jumlah artikel per kategori
-     */
-    public function getCategoryDistributionProperty(): Collection
+    private function computeCategoryDistribution(): Collection
     {
         return Category::withCount('articles')
             ->orderBy('articles_count', 'desc')
             ->get();
-    }
-
-    public function render()
-    {
-        return view('livewire.admin.dashboard', [
-            'stats' => $this->stats,
-            'popularArticles' => $this->popularArticles,
-            'recentComments' => $this->recentComments,
-            'categories' => $this->categoryDistribution,
-            'trendingArticles' => $this->trendingArticles,
-            'dailyViews' => $this->dailyViews,
-        ])->layout('layouts.app');
     }
 }

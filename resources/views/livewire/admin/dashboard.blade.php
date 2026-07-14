@@ -1,4 +1,4 @@
-<div class="space-y-6 p-6 min-h-screen bg-slate-50 dark:bg-zinc-950 transition-colors duration-300" wire:poll.30s>
+<div class="space-y-6 p-6 min-h-screen bg-slate-50 dark:bg-zinc-950 transition-colors duration-300">
 
     {{-- Header --}}
     <div class="flex items-center justify-between">
@@ -6,8 +6,34 @@
             <h1 class="text-2xl font-bold text-slate-900 dark:text-zinc-50">Dashboard Analitik</h1>
             <p class="text-sm text-slate-500 dark:text-zinc-400">Ringkasan performa portal berita dan aktivitas komunitas.</p>
         </div>
-        <div class="text-sm font-medium text-slate-500 dark:text-zinc-400 bg-white dark:bg-zinc-900 px-3 py-1.5 rounded-lg shadow-xs border border-slate-200 dark:border-zinc-800">
-            🕒 Live Update: {{ now()->format('d M Y H:i') }} WIB
+        <div class="text-right">
+            {{-- Live clock (Alpine.js, client-side, ticks every second) --}}
+            <div
+                x-data="{
+                    now: new Date(),
+                    pad(n) { return String(n).padStart(2, '0') },
+                    months: ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],
+                    format() {
+                        var d = this.now;
+                        return this.pad(d.getDate()) + ' ' + this.months[d.getMonth()] + ' ' + d.getFullYear()
+                            + ' ' + this.pad(d.getHours()) + ':' + this.pad(d.getMinutes()) + ':' + this.pad(d.getSeconds());
+                    }
+                }"
+                x-init="setInterval(() => now = new Date(), 1000)"
+                class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 dark:text-zinc-400 bg-white dark:bg-zinc-900 px-3 py-1.5 rounded-lg shadow-xs border border-slate-200 dark:border-zinc-800"
+            >
+                <span>🕒</span>
+                <span x-text="format()"></span>
+                <span class="text-xs text-slate-400 dark:text-zinc-500">WIB</span>
+                {{-- Pulse dot when data is being refreshed --}}
+                <span class="relative flex h-2 w-2" wire:loading.class.remove="hidden" wire:loading.delay>
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
+                </span>
+            </div>
+            <p class="text-xs text-slate-400 dark:text-zinc-500 mt-1">
+                Auto-refresh setiap 30 detik · Server: {{ $liveUpdateTimestamp }}
+            </p>
         </div>
     </div>
 
@@ -77,89 +103,74 @@
     {{-- Second Row: Visitor Trend Chart + Trending Articles --}}
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-        {{-- Visitor Trend Line Chart (SVG, no JS) --}}
-        <div class="lg:col-span-2 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl p-5 shadow-xs">
+        {{-- Visitor Trend Line Chart (Chart.js + Alpine.js) --}}
+        <div class="lg:col-span-2 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl p-5 shadow-xs"
+             wire:poll.30s="refreshChart">
             <h3 class="text-md font-bold text-slate-900 dark:text-zinc-50 mb-4">📈 Tren Pengunjung (7 Hari Terakhir)</h3>
-            @php
-                $chartWidth = 600;
-                $chartHeight = 180;
-                $paddingTop = 10;
-                $paddingBottom = 30;
-                $paddingLeft = 40;
-                $paddingRight = 10;
-                $graphWidth = $chartWidth - $paddingLeft - $paddingRight;
-                $graphHeight = $chartHeight - $paddingTop - $paddingBottom;
-                $labels = $dailyViews['labels'];
-                $values = $dailyViews['values'];
-                $maxVal = max($dailyViews['max'], 1);
-                $pointCount = count($labels);
-                $gap = $pointCount > 1 ? $graphWidth / ($pointCount - 1) : 0;
-            @endphp
-            <div class="overflow-x-auto">
-                <svg viewBox="0 0 {{ $chartWidth }} {{ $chartHeight }}" class="w-full h-48" xmlns="http://www.w3.org/2000/svg">
-                    {{-- Grid lines --}}
-                    @for ($i = 0; $i <= 4; $i++)
-                        @php
-                            $y = $paddingTop + ($graphHeight / 4) * $i;
-                            $gridVal = round($maxVal - ($maxVal / 4) * $i);
-                        @endphp
-                        <line x1="{{ $paddingLeft }}" y1="{{ $y }}" x2="{{ $chartWidth - $paddingRight }}" y2="{{ $y }}"
-                            stroke="currentColor" stroke-opacity="0.08" stroke-width="1" />
-                        <text x="{{ $paddingLeft - 6 }}" y="{{ $y + 4 }}" text-anchor="end"
-                            class="fill-slate-400 dark:fill-zinc-500" font-size="10">{{ number_format($gridVal) }}</text>
-                    @endfor
 
-                    {{-- Data line + area fill --}}
-                    @if ($pointCount > 0)
-                        @php
-                            $points = [];
-                            foreach ($values as $i => $val) {
-                                $x = $paddingLeft + $i * $gap;
-                                $y = $paddingTop + $graphHeight - ($val / $maxVal * $graphHeight);
-                                $points[] = "$x,$y";
-                            }
-                            $linePath = implode(' ', $points);
-                            $areaPath = $linePath
-                                . ' ' . ($paddingLeft + ($pointCount - 1) * $gap) . ',' . ($paddingTop + $graphHeight)
-                                . ' ' . $paddingLeft . ',' . ($paddingTop + $graphHeight);
-                        @endphp
+            <div wire:ignore
+                 x-data="{
+                     chart: null,
+                     init() {
+                         const ctx = this.$refs.chartCanvas;
+                         this.chart = new Chart(ctx, {
+                             type: 'line',
+                             data: {
+                                 labels: @js($chartLabels),
+                                 datasets: [{
+                                     data: @js($chartValues),
+                                     borderColor: '#818cf8',
+                                     backgroundColor: 'rgba(129, 140, 248, 0.1)',
+                                     fill: true,
+                                     tension: 0.35,
+                                     pointRadius: 5,
+                                     pointBackgroundColor: '#818cf8',
+                                     pointBorderColor: '#fff',
+                                     pointBorderWidth: 2,
+                                     pointHoverRadius: 7,
+                                     borderWidth: 2.5,
+                                 }],
+                             },
+                             options: {
+                                 responsive: true,
+                                 maintainAspectRatio: false,
+                                 interaction: { intersect: false, mode: 'index' },
+                                 scales: {
+                                     y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' } },
+                                     x: { grid: { display: false } },
+                                 },
+                                 plugins: {
+                                     legend: { display: false },
+                                     tooltip: {
+                                         backgroundColor: '#1e1b4b',
+                                         titleColor: '#c7d2fe',
+                                         bodyColor: '#e0e7ff',
+                                         padding: 10,
+                                         cornerRadius: 8,
+                                         callbacks: {
+                                             label: (c) => c.parsed.y + ' kunjungan',
+                                         },
+                                     },
+                                 },
+                             },
+                         });
 
-                        {{-- Area gradient --}}
-                        <defs>
-                            <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="#818cf8" stop-opacity="0.3" />
-                                <stop offset="100%" stop-color="#818cf8" stop-opacity="0.02" />
-                            </linearGradient>
-                        </defs>
-                        <polygon points="{{ $areaPath }}" fill="url(#areaGrad)" />
-
-                        {{-- Line --}}
-                        <polyline points="{{ $linePath }}" fill="none" stroke="#818cf8" stroke-width="2.5"
-                            stroke-linecap="round" stroke-linejoin="round" />
-
-                        {{-- Dots + value labels --}}
-                        @foreach ($values as $i => $val)
-                            @php
-                                $x = $paddingLeft + $i * $gap;
-                                $y = $paddingTop + $graphHeight - ($val / $maxVal * $graphHeight);
-                            @endphp
-                            <circle cx="{{ $x }}" cy="{{ $y }}" r="4" fill="#818cf8" stroke="white" stroke-width="2"
-                                class="dark:stroke-zinc-900" />
-                            @if ($val > 0)
-                                <text x="{{ $x }}" y="{{ $y - 8 }}" text-anchor="middle"
-                                    class="fill-indigo-600 dark:fill-indigo-400" font-size="9" font-weight="600">{{ number_format($val) }}</text>
-                            @endif
-                        @endforeach
-                    @endif
-
-                    {{-- X-axis labels --}}
-                    @foreach ($labels as $i => $label)
-                        @php $x = $paddingLeft + $i * $gap; @endphp
-                        <text x="{{ $x }}" y="{{ $chartHeight - 4 }}" text-anchor="middle"
-                            class="fill-slate-400 dark:fill-zinc-500" font-size="10">{{ $label }}</text>
-                    @endforeach
-                </svg>
+                         window.addEventListener('chartDataUpdated', (e) => {
+                             this.chart.data.labels = e.detail.labels;
+                             this.chart.data.datasets[0].data = e.detail.values;
+                             this.chart.update();
+                         });
+                     },
+                 }"
+                 class="relative h-52">
+                <canvas x-ref="chartCanvas"></canvas>
             </div>
+            @if (collect($chartValues)->sum() === 0)
+                <p class="text-xs text-amber-500 dark:text-amber-400 text-center mt-1">
+                    ⚠️ Tidak ada data page_views dalam 7 hari terakhir.
+                </p>
+            @endif
+
             <p class="text-xs text-slate-400 dark:text-zinc-500 mt-2 text-center">Jumlah kunjungan halaman artikel per hari (7 hari terakhir).</p>
         </div>
 
